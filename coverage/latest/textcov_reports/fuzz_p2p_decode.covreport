@@ -1,53 +1,53 @@
 _RINvCs7CSVwXiqia6_3hex14encode_to_iterNtNtCshDtJu3Ru83O_5alloc6string6StringECs2pf7BP1LhnP_10spore_peer:
-  133|  10.7k|fn encode_to_iter<T: iter::FromIterator<char>>(table: &'static [u8; 16], source: &[u8]) -> T {
-  134|  10.7k|    BytesToHexChars::new(source, table).collect()
-  135|  10.7k|}
+  133|  10.6k|fn encode_to_iter<T: iter::FromIterator<char>>(table: &'static [u8; 16], source: &[u8]) -> T {
+  134|  10.6k|    BytesToHexChars::new(source, table).collect()
+  135|  10.6k|}
 _RINvCs7CSVwXiqia6_3hex6encodeRShECs2pf7BP1LhnP_10spore_peer:
-  259|  10.7k|pub fn encode<T: AsRef<[u8]>>(data: T) -> String {
-  260|  10.7k|    data.encode_hex()
-  261|  10.7k|}
+  259|  10.6k|pub fn encode<T: AsRef<[u8]>>(data: T) -> String {
+  260|  10.6k|    data.encode_hex()
+  261|  10.6k|}
 _RINvXs1_Cs7CSVwXiqia6_3hexRShNtB6_5ToHex10encode_hexNtNtCshDtJu3Ru83O_5alloc6string6StringECs2pf7BP1LhnP_10spore_peer:
-  138|  10.7k|    fn encode_hex<U: iter::FromIterator<char>>(&self) -> U {
-  139|  10.7k|        encode_to_iter(HEX_CHARS_LOWER, self.as_ref())
-  140|  10.7k|    }
+  138|  10.6k|    fn encode_hex<U: iter::FromIterator<char>>(&self) -> U {
+  139|  10.6k|        encode_to_iter(HEX_CHARS_LOWER, self.as_ref())
+  140|  10.6k|    }
 _RNCNvXs_Cs7CSVwXiqia6_3hexNtB6_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator4next0B6_:
-  108|  37.8k|            None => self.inner.next().map(|byte| {
-  109|  37.8k|                let current = self.table[(byte >> 4) as usize] as char;
-  110|  37.8k|                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
-  111|  37.8k|                current
-  112|  37.8k|            }),
+  108|  37.7k|            None => self.inner.next().map(|byte| {
+  109|  37.7k|                let current = self.table[(byte >> 4) as usize] as char;
+  110|  37.7k|                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
+  111|  37.7k|                current
+  112|  37.7k|            }),
 _RNvMCs7CSVwXiqia6_3hexNtB2_15BytesToHexChars3new:
-   93|  10.7k|    fn new(inner: &'a [u8], table: &'static [u8; 16]) -> BytesToHexChars<'a> {
-   94|  10.7k|        BytesToHexChars {
-   95|  10.7k|            inner: inner.iter(),
-   96|  10.7k|            table,
-   97|  10.7k|            next: None,
-   98|  10.7k|        }
-   99|  10.7k|    }
+   93|  10.6k|    fn new(inner: &'a [u8], table: &'static [u8; 16]) -> BytesToHexChars<'a> {
+   94|  10.6k|        BytesToHexChars {
+   95|  10.6k|            inner: inner.iter(),
+   96|  10.6k|            table,
+   97|  10.6k|            next: None,
+   98|  10.6k|        }
+   99|  10.6k|    }
 _RNvXs0_Cs7CSVwXiqia6_3hexNtB5_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits10exact_size17ExactSizeIterator3len:
-  123|  10.7k|    fn len(&self) -> usize {
-  124|  10.7k|        let mut length = self.inner.len() * 2;
-  125|  10.7k|        if self.next.is_some() {
+  123|  10.6k|    fn len(&self) -> usize {
+  124|  10.6k|        let mut length = self.inner.len() * 2;
+  125|  10.6k|        if self.next.is_some() {
   126|      0|            length += 1;
-  127|  10.7k|        }
-  128|  10.7k|        length
-  129|  10.7k|    }
+  127|  10.6k|        }
+  128|  10.6k|        length
+  129|  10.6k|    }
 _RNvXs_Cs7CSVwXiqia6_3hexNtB4_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator4next:
-  105|  86.3k|    fn next(&mut self) -> Option<Self::Item> {
-  106|  86.3k|        match self.next.take() {
-  107|  37.8k|            Some(current) => Some(current),
-  108|  48.5k|            None => self.inner.next().map(|byte| {
+  105|  86.1k|    fn next(&mut self) -> Option<Self::Item> {
+  106|  86.1k|        match self.next.take() {
+  107|  37.7k|            Some(current) => Some(current),
+  108|  48.4k|            None => self.inner.next().map(|byte| {
   109|       |                let current = self.table[(byte >> 4) as usize] as char;
   110|       |                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
   111|       |                current
   112|       |            }),
   113|       |        }
-  114|  86.3k|    }
+  114|  86.1k|    }
 _RNvXs_Cs7CSVwXiqia6_3hexNtB4_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator9size_hint:
-  116|  10.7k|    fn size_hint(&self) -> (usize, Option<usize>) {
-  117|  10.7k|        let length = self.len();
-  118|  10.7k|        (length, Some(length))
-  119|  10.7k|    }
+  116|  10.6k|    fn size_hint(&self) -> (usize, Option<usize>) {
+  117|  10.6k|        let length = self.len();
+  118|  10.6k|        (length, Some(length))
+  119|  10.6k|    }
 
 LLVMFuzzerInitialize:
   252|      2|            pub extern "C" fn LLVMFuzzerInitialize(_argc: *const isize, _argv: *const *const *const u8) -> isize {
@@ -138,47 +138,47 @@ _RNvXCskR0mjgiAqQq_13libfuzzer_sysNtB2_6CorpusINtNtCs6SNw0SRvItZ_4core7convert4F
    32|    489|    }
 
 _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsRNtNtCshDtJu3Ru83O_5alloc6string6StringNtB9_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-  468|  10.7k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-  469|  10.7k|            where
-  470|  10.7k|                S: Serializer,
+  468|  10.6k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+  469|  10.6k|            where
+  470|  10.6k|                S: Serializer,
   471|       |            {
-  472|  10.7k|                (**self).serialize(serializer)
-  473|  10.7k|            }
+  472|  10.6k|                (**self).serialize(serializer)
+  473|  10.6k|            }
 _RINvXs_NtNtCsaPevTP59vpk_10serde_core3ser5implsNtNtCshDtJu3Ru83O_5alloc6string6StringNtB7_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-   54|  10.7k|    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-   55|  10.7k|    where
-   56|  10.7k|        S: Serializer,
+   54|  10.6k|    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+   55|  10.6k|    where
+   56|  10.6k|        S: Serializer,
    57|       |    {
-   58|  10.7k|        serializer.serialize_str(self)
-   59|  10.7k|    }
+   58|  10.6k|        serializer.serialize_str(self)
+   59|  10.6k|    }
 _RINvXNtNtCsaPevTP59vpk_10serde_core3ser5implseNtB5_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-   42|  15.1k|    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-   43|  15.1k|    where
-   44|  15.1k|        S: Serializer,
+   42|  15.0k|    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+   43|  15.0k|    where
+   44|  15.0k|        S: Serializer,
    45|       |    {
-   46|  15.1k|        serializer.serialize_str(self)
-   47|  15.1k|    }
+   46|  15.0k|        serializer.serialize_str(self)
+   47|  15.0k|    }
 _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsRReNtB9_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-  468|  15.1k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-  469|  15.1k|            where
-  470|  15.1k|                S: Serializer,
+  468|  15.0k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+  469|  15.0k|            where
+  470|  15.0k|                S: Serializer,
   471|       |            {
-  472|  15.1k|                (**self).serialize(serializer)
-  473|  15.1k|            }
+  472|  15.0k|                (**self).serialize(serializer)
+  473|  15.0k|            }
 _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsReNtB9_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-  468|  15.1k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-  469|  15.1k|            where
-  470|  15.1k|                S: Serializer,
+  468|  15.0k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+  469|  15.0k|            where
+  470|  15.0k|                S: Serializer,
   471|       |            {
-  472|  15.1k|                (**self).serialize(serializer)
-  473|  15.1k|            }
+  472|  15.0k|                (**self).serialize(serializer)
+  473|  15.0k|            }
 _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsRxNtB9_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-  468|  7.59k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-  469|  7.59k|            where
-  470|  7.59k|                S: Serializer,
+  468|  7.61k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+  469|  7.61k|            where
+  470|  7.61k|                S: Serializer,
   471|       |            {
-  472|  7.59k|                (**self).serialize(serializer)
-  473|  7.59k|            }
+  472|  7.61k|                (**self).serialize(serializer)
+  473|  7.61k|            }
 _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsRyNtB9_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
   468|  25.2k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
   469|  25.2k|            where
@@ -187,12 +187,12 @@ _RINvXs1G_NtNtCsaPevTP59vpk_10serde_core3ser5implsRyNtB9_9Serialize9serializeNtN
   472|  25.2k|                (**self).serialize(serializer)
   473|  25.2k|            }
 _RINvXsC_NtNtCsaPevTP59vpk_10serde_core3ser5implsxNtB8_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
-   11|  7.59k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-   12|  7.59k|            where
-   13|  7.59k|                S: Serializer,
+   11|  7.61k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+   12|  7.61k|            where
+   13|  7.61k|                S: Serializer,
    14|       |            {
-   15|  7.59k|                serializer.$method(*self $($cast)*)
-   16|  7.59k|            }
+   15|  7.61k|                serializer.$method(*self $($cast)*)
+   16|  7.61k|            }
 _RINvXsI_NtNtCsaPevTP59vpk_10serde_core3ser5implsyNtB8_9Serialize9serializeNtNtNtCsdmkRQGfxVvc_10serde_json5value3ser10SerializerECs2pf7BP1LhnP_10spore_peer:
    11|  25.2k|            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
    12|  25.2k|            where
@@ -206,11 +206,11 @@ _RNvXs1_NtCsdmkRQGfxVvc_10serde_json3mapINtB5_3MapNtNtCshDtJu3Ru83O_5alloc6strin
   412|    588|        self.map.eq(&other.map)
   413|    588|    }
 _RNvMNtCsdmkRQGfxVvc_10serde_json3mapINtB2_3MapNtNtCshDtJu3Ru83O_5alloc6string6StringNtNtB4_5value5ValueE3newCs2pf7BP1LhnP_10spore_peer:
-   41|  3.78k|    pub fn new() -> Self {
-   42|  3.78k|        Map {
-   43|  3.78k|            map: MapImpl::new(),
-   44|  3.78k|        }
-   45|  3.78k|    }
+   41|  3.77k|    pub fn new() -> Self {
+   42|  3.77k|        Map {
+   43|  3.77k|            map: MapImpl::new(),
+   44|  3.77k|        }
+   45|  3.77k|    }
 _RNvMNtCsdmkRQGfxVvc_10serde_json3mapINtB2_3MapNtNtCshDtJu3Ru83O_5alloc6string6StringNtNtB4_5value5ValueE6insertCs2pf7BP1LhnP_10spore_peer:
   127|  15.5k|    pub fn insert(&mut self, k: String, v: Value) -> Option<Value> {
   128|  15.5k|        self.map.insert(k, v)
@@ -235,14 +235,14 @@ _RNvMs1_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6Number6as_u64:
   158|       |        self.n.parse().ok()
   159|      6|    }
 _RNvXNtCsdmkRQGfxVvc_10serde_json6numberNtB2_1NNtNtCs6SNw0SRvItZ_4core3cmp9PartialEq2eq:
-   38|  2.27k|    fn eq(&self, other: &Self) -> bool {
-   39|  2.27k|        match (self, other) {
-   40|  1.59k|            (N::PosInt(a), N::PosInt(b)) => a == b,
-   41|    680|            (N::NegInt(a), N::NegInt(b)) => a == b,
+   38|  2.23k|    fn eq(&self, other: &Self) -> bool {
+   39|  2.23k|        match (self, other) {
+   40|  1.55k|            (N::PosInt(a), N::PosInt(b)) => a == b,
+   41|    686|            (N::NegInt(a), N::NegInt(b)) => a == b,
    42|      0|            (N::Float(a), N::Float(b)) => a == b,
    43|      0|            _ => false,
    44|       |        }
-   45|  2.27k|    }
+   45|  2.23k|    }
 _RNvXsk_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6NumberINtNtCs6SNw0SRvItZ_4core7convert4FromyE4from:
   746|  25.2k|                fn from(u: $ty) -> Self {
   747|  25.2k|                    let n = {
@@ -256,12 +256,12 @@ _RNvXsk_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6NumberINtNtCs6SNw0SRvItZ_4core7
   755|  25.2k|                    Number { n }
   756|  25.2k|                }
 _RNvXsp_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6NumberINtNtCs6SNw0SRvItZ_4core7convert4FromxE4from:
-  768|  7.59k|                fn from(i: $ty) -> Self {
-  769|  7.59k|                    let n = {
+  768|  7.61k|                fn from(i: $ty) -> Self {
+  769|  7.61k|                    let n = {
   770|       |                        #[cfg(not(feature = "arbitrary_precision"))]
   771|       |                        {
-  772|  7.59k|                            if i < 0 {
-  773|  7.59k|                                N::NegInt(i as i64)
+  772|  7.61k|                            if i < 0 {
+  773|  7.61k|                                N::NegInt(i as i64)
   774|       |                            } else {
   775|      0|                                N::PosInt(i as u64)
   776|       |                            }
@@ -271,30 +271,30 @@ _RNvXsp_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6NumberINtNtCs6SNw0SRvItZ_4core7
   780|       |                            itoa::Buffer::new().format(i).to_owned()
   781|       |                        }
   782|       |                    };
-  783|  7.59k|                    Number { n }
-  784|  7.59k|                }
+  783|  7.61k|                    Number { n }
+  784|  7.61k|                }
 
 _RINvNtCsdmkRQGfxVvc_10serde_json5value8to_valueRNtNtCshDtJu3Ru83O_5alloc6string6StringECs2pf7BP1LhnP_10spore_peer:
-  995|  10.7k|pub fn to_value<T>(value: T) -> Result<Value, Error>
-  996|  10.7k|where
-  997|  10.7k|    T: Serialize,
+  995|  10.6k|pub fn to_value<T>(value: T) -> Result<Value, Error>
+  996|  10.6k|where
+  997|  10.6k|    T: Serialize,
   998|       |{
-  999|  10.7k|    value.serialize(Serializer)
- 1000|  10.7k|}
+  999|  10.6k|    value.serialize(Serializer)
+ 1000|  10.6k|}
 _RINvNtCsdmkRQGfxVvc_10serde_json5value8to_valueRReECs2pf7BP1LhnP_10spore_peer:
-  995|  15.1k|pub fn to_value<T>(value: T) -> Result<Value, Error>
-  996|  15.1k|where
-  997|  15.1k|    T: Serialize,
+  995|  15.0k|pub fn to_value<T>(value: T) -> Result<Value, Error>
+  996|  15.0k|where
+  997|  15.0k|    T: Serialize,
   998|       |{
-  999|  15.1k|    value.serialize(Serializer)
- 1000|  15.1k|}
+  999|  15.0k|    value.serialize(Serializer)
+ 1000|  15.0k|}
 _RINvNtCsdmkRQGfxVvc_10serde_json5value8to_valueRxECs2pf7BP1LhnP_10spore_peer:
-  995|  7.59k|pub fn to_value<T>(value: T) -> Result<Value, Error>
-  996|  7.59k|where
-  997|  7.59k|    T: Serialize,
+  995|  7.61k|pub fn to_value<T>(value: T) -> Result<Value, Error>
+  996|  7.61k|where
+  997|  7.61k|    T: Serialize,
   998|       |{
-  999|  7.59k|    value.serialize(Serializer)
- 1000|  7.59k|}
+  999|  7.61k|    value.serialize(Serializer)
+ 1000|  7.61k|}
 _RINvNtCsdmkRQGfxVvc_10serde_json5value8to_valueRyECs2pf7BP1LhnP_10spore_peer:
   995|  25.2k|pub fn to_value<T>(value: T) -> Result<Value, Error>
   996|  25.2k|where
@@ -303,12 +303,12 @@ _RINvNtCsdmkRQGfxVvc_10serde_json5value8to_valueRyECs2pf7BP1LhnP_10spore_peer:
   999|  25.2k|    value.serialize(Serializer)
  1000|  25.2k|}
 _RNvMs0_NtCsdmkRQGfxVvc_10serde_json5valueNtB5_5Value6as_str:
-  492|  29.1k|    pub fn as_str(&self) -> Option<&str> {
-  493|  29.1k|        match self {
+  492|  29.0k|    pub fn as_str(&self) -> Option<&str> {
+  493|  29.0k|        match self {
   494|  15.5k|            Value::String(s) => Some(s),
   495|  13.5k|            _ => None,
   496|       |        }
-  497|  29.1k|    }
+  497|  29.0k|    }
 _RNvMs0_NtCsdmkRQGfxVvc_10serde_json5valueNtB5_5Value6as_u64:
   650|     11|    pub fn as_u64(&self) -> Option<u64> {
   651|     11|        match self {
@@ -325,31 +325,31 @@ _RNvMs0_NtCsdmkRQGfxVvc_10serde_json5valueNtB5_5Value9as_object:
   371|    576|    }
 
 _RNvXs_NtNtCsdmkRQGfxVvc_10serde_json5value3serNtB4_10SerializerNtNtCsaPevTP59vpk_10serde_core3ser10Serializer13serialize_strCs2pf7BP1LhnP_10spore_peer:
-  168|  25.8k|    fn serialize_str(self, value: &str) -> Result<Value> {
-  169|  25.8k|        Ok(Value::String(value.to_owned()))
-  170|  25.8k|    }
+  168|  25.7k|    fn serialize_str(self, value: &str) -> Result<Value> {
+  169|  25.7k|        Ok(Value::String(value.to_owned()))
+  170|  25.7k|    }
 _RNvXs_NtNtCsdmkRQGfxVvc_10serde_json5value3serNtB4_10SerializerNtNtCsaPevTP59vpk_10serde_core3ser10Serializer13serialize_u64Cs2pf7BP1LhnP_10spore_peer:
   130|  25.2k|    fn serialize_u64(self, value: u64) -> Result<Value> {
   131|  25.2k|        Ok(Value::Number(value.into()))
   132|  25.2k|    }
 _RNvXs_NtNtCsdmkRQGfxVvc_10serde_json5value3serNtB4_10SerializerNtNtCsaPevTP59vpk_10serde_core3ser10Serializer13serialize_i64:
-   92|  7.59k|    fn serialize_i64(self, value: i64) -> Result<Value> {
-   93|  7.59k|        Ok(Value::Number(value.into()))
-   94|  7.59k|    }
+   92|  7.61k|    fn serialize_i64(self, value: i64) -> Result<Value> {
+   93|  7.61k|        Ok(Value::Number(value.into()))
+   94|  7.61k|    }
 
 _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
-  205|  72.3k|fn decode_value(buf: &[u8], depth: usize) -> Option<(serde_json::Value, usize)> {
-  206|  72.3k|    if depth > MAX_DEPTH {
+  205|  72.2k|fn decode_value(buf: &[u8], depth: usize) -> Option<(serde_json::Value, usize)> {
+  206|  72.2k|    if depth > MAX_DEPTH {
   207|      1|        return None; // hostile nesting
-  208|  72.3k|    }
-  209|  72.3k|    let (&ib, rest) = buf.split_first()?;
-  210|  72.1k|    let major = ib >> 5;
-  211|  72.1k|    let info = ib & 0x1f;
-  212|  72.1k|    let (n, pos) = match info {
-  213|  72.1k|        0..=23 => (info as u64, 1usize),
+  208|  72.2k|    }
+  209|  72.2k|    let (&ib, rest) = buf.split_first()?;
+  210|  72.0k|    let major = ib >> 5;
+  211|  72.0k|    let info = ib & 0x1f;
+  212|  72.0k|    let (n, pos) = match info {
+  213|  72.0k|        0..=23 => (info as u64, 1usize),
   214|    706|        24 => (*rest.first()? as u64, 2),
   215|       |        25 => (
-  216|    275|            u16::from_be_bytes(rest.get(0..2)?.try_into().ok()?) as u64,
+  216|    272|            u16::from_be_bytes(rest.get(0..2)?.try_into().ok()?) as u64,
   217|       |            3,
   218|       |        ),
   219|       |        26 => (
@@ -359,49 +359,49 @@ _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
   223|     94|        27 => (u64::from_be_bytes(rest.get(0..8)?.try_into().ok()?), 9),
   224|    148|        _ => return None, // indefinite length (info 31) and reserved infos
   225|       |    };
-  226|  71.9k|    match major {
+  226|  71.8k|    match major {
   227|  25.2k|        0 => Some((serde_json::json!(n), pos)),
   228|       |        1 => {
   229|       |            // CBOR negint = -1 - n. Magnitudes below i64::MIN would panic
   230|       |            // serde_json's number conversion (found by the fuzz corpus):
   231|       |            // reject instead — the rpc2 subset never sends negints anyway.
-  232|  7.60k|            let neg: i128 = -1 - n as i128;
-  233|  7.60k|            if neg < i64::MIN as i128 {
+  232|  7.61k|            let neg: i128 = -1 - n as i128;
+  233|  7.61k|            if neg < i64::MIN as i128 {
   234|      1|                return None;
-  235|  7.59k|            }
-  236|  7.59k|            Some((serde_json::json!(neg as i64), pos))
+  235|  7.61k|            }
+  236|  7.61k|            Some((serde_json::json!(neg as i64), pos))
   237|       |        }
   238|       |        2 | 3 => {
   239|       |            // checked_add + get: a length past the buffer end is truncation.
   240|       |            // `pos` is buf-space (bytes consumed by the head).
   241|  25.8k|            let end = pos.checked_add(n as usize)?;
   242|  25.8k|            let b = buf.get(pos..end)?;
-  243|  25.8k|            if major == 3 {
-  244|  15.1k|                let s = std::str::from_utf8(b).ok()?;
-  245|  15.1k|                Some((serde_json::json!(s), end))
+  243|  25.7k|            if major == 3 {
+  244|  15.0k|                let s = std::str::from_utf8(b).ok()?;
+  245|  15.0k|                Some((serde_json::json!(s), end))
   246|       |            } else {
-  247|  10.7k|                Some((serde_json::json!(hex::encode(b)), end))
+  247|  10.6k|                Some((serde_json::json!(hex::encode(b)), end))
   248|       |            }
   249|       |        }
   250|       |        4 => {
   251|       |            // Children start at buf[pos]; every returned count is in the
   252|       |            // callee's own buffer space, so `at += used` stays buf-space.
-  253|  2.95k|            let mut out = Vec::new();
-  254|  2.95k|            let mut at = pos;
-  255|  2.95k|            for _ in 0..n {
-  256|  12.1k|                let (v, used) = decode_value(&buf[at..], depth + 1)?;
-  257|  11.8k|                if used == 0 {
+  253|  2.94k|            let mut out = Vec::new();
+  254|  2.94k|            let mut at = pos;
+  255|  2.94k|            for _ in 0..n {
+  256|  12.0k|                let (v, used) = decode_value(&buf[at..], depth + 1)?;
+  257|  11.7k|                if used == 0 {
   258|      0|                    return None;
-  259|  11.8k|                }
-  260|  11.8k|                at = at.checked_add(used)?;
-  261|  11.8k|                out.push(v);
+  259|  11.7k|                }
+  260|  11.7k|                at = at.checked_add(used)?;
+  261|  11.7k|                out.push(v);
   262|       |            }
-  263|  2.60k|            Some((serde_json::Value::Array(out), at))
+  263|  2.59k|            Some((serde_json::Value::Array(out), at))
   264|       |        }
   265|       |        5 => {
-  266|  3.78k|            let mut m = serde_json::Map::new();
-  267|  3.78k|            let mut at = pos;
-  268|  3.78k|            for _ in 0..n {
+  266|  3.77k|            let mut m = serde_json::Map::new();
+  267|  3.77k|            let mut at = pos;
+  268|  3.77k|            for _ in 0..n {
   269|  29.8k|                let (k, used) = decode_value(&buf[at..], depth + 1)?;
   270|  29.1k|                if used == 0 {
   271|      0|                    return None;
@@ -420,17 +420,17 @@ _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
   284|       |        }
   285|       |        6 | 7 => {
   286|       |            // tags / simple values / bools / null
-  287|  6.52k|            if major == 7 && info == 20 {
-  288|    737|                Some((serde_json::Value::Bool(false), pos))
-  289|  5.79k|            } else if major == 7 && info == 21 {
+  287|  6.53k|            if major == 7 && info == 20 {
+  288|    727|                Some((serde_json::Value::Bool(false), pos))
+  289|  5.80k|            } else if major == 7 && info == 21 {
   290|  1.00k|                Some((serde_json::Value::Bool(true), pos))
   291|       |            } else {
-  292|  4.78k|                Some((serde_json::Value::Null, pos))
+  292|  4.79k|                Some((serde_json::Value::Null, pos))
   293|       |            }
   294|       |        }
   295|      0|        _ => None,
   296|       |    }
-  297|  72.3k|}
+  297|  72.2k|}
 _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p14decode_message:
   166|    757|pub fn decode_message(buf: &[u8]) -> Option<Rpc2Message> {
   167|    757|    let (head_v, used) = decode_value(buf, 0)?;
