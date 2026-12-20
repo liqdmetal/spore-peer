@@ -11,11 +11,11 @@ _RINvXs1_Cs7CSVwXiqia6_3hexRShNtB6_5ToHex10encode_hexNtNtCshDtJu3Ru83O_5alloc6st
   139|  11.8k|        encode_to_iter(HEX_CHARS_LOWER, self.as_ref())
   140|  11.8k|    }
 _RNCNvXs_Cs7CSVwXiqia6_3hexNtB6_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator4next0B6_:
-  108|  45.1k|            None => self.inner.next().map(|byte| {
-  109|  45.1k|                let current = self.table[(byte >> 4) as usize] as char;
-  110|  45.1k|                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
-  111|  45.1k|                current
-  112|  45.1k|            }),
+  108|  45.0k|            None => self.inner.next().map(|byte| {
+  109|  45.0k|                let current = self.table[(byte >> 4) as usize] as char;
+  110|  45.0k|                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
+  111|  45.0k|                current
+  112|  45.0k|            }),
 _RNvMCs7CSVwXiqia6_3hexNtB2_15BytesToHexChars3new:
    93|  11.8k|    fn new(inner: &'a [u8], table: &'static [u8; 16]) -> BytesToHexChars<'a> {
    94|  11.8k|        BytesToHexChars {
@@ -33,16 +33,16 @@ _RNvXs0_Cs7CSVwXiqia6_3hexNtB5_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter
   128|  11.8k|        length
   129|  11.8k|    }
 _RNvXs_Cs7CSVwXiqia6_3hexNtB4_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator4next:
-  105|   102k|    fn next(&mut self) -> Option<Self::Item> {
-  106|   102k|        match self.next.take() {
-  107|  45.1k|            Some(current) => Some(current),
-  108|  57.0k|            None => self.inner.next().map(|byte| {
+  105|   101k|    fn next(&mut self) -> Option<Self::Item> {
+  106|   101k|        match self.next.take() {
+  107|  45.0k|            Some(current) => Some(current),
+  108|  56.9k|            None => self.inner.next().map(|byte| {
   109|       |                let current = self.table[(byte >> 4) as usize] as char;
   110|       |                self.next = Some(self.table[(byte & 0x0F) as usize] as char);
   111|       |                current
   112|       |            }),
   113|       |        }
-  114|   102k|    }
+  114|   101k|    }
 _RNvXs_Cs7CSVwXiqia6_3hexNtB4_15BytesToHexCharsNtNtNtNtCs6SNw0SRvItZ_4core4iter6traits8iterator8Iterator9size_hint:
   116|  11.8k|    fn size_hint(&self) -> (usize, Option<usize>) {
   117|  11.8k|        let length = self.len();
@@ -235,14 +235,14 @@ _RNvMs1_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6Number6as_u64:
   158|       |        self.n.parse().ok()
   159|      6|    }
 _RNvXNtCsdmkRQGfxVvc_10serde_json6numberNtB2_1NNtNtCs6SNw0SRvItZ_4core3cmp9PartialEq2eq:
-   38|  2.12k|    fn eq(&self, other: &Self) -> bool {
-   39|  2.12k|        match (self, other) {
+   38|  2.11k|    fn eq(&self, other: &Self) -> bool {
+   39|  2.11k|        match (self, other) {
    40|  1.42k|            (N::PosInt(a), N::PosInt(b)) => a == b,
-   41|    693|            (N::NegInt(a), N::NegInt(b)) => a == b,
+   41|    692|            (N::NegInt(a), N::NegInt(b)) => a == b,
    42|      0|            (N::Float(a), N::Float(b)) => a == b,
    43|      0|            _ => false,
    44|       |        }
-   45|  2.12k|    }
+   45|  2.11k|    }
 _RNvXsk_NtCsdmkRQGfxVvc_10serde_json6numberNtB5_6NumberINtNtCs6SNw0SRvItZ_4core7convert4FromyE4from:
   746|  26.0k|                fn from(u: $ty) -> Self {
   747|  26.0k|                    let n = {
@@ -338,16 +338,16 @@ _RNvXs_NtNtCsdmkRQGfxVvc_10serde_json5value3serNtB4_10SerializerNtNtCsaPevTP59vp
    94|  7.69k|    }
 
 _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
-  205|  77.1k|fn decode_value(buf: &[u8], depth: usize) -> Option<(serde_json::Value, usize)> {
-  206|  77.1k|    if depth > MAX_DEPTH {
+  205|  77.0k|fn decode_value(buf: &[u8], depth: usize) -> Option<(serde_json::Value, usize)> {
+  206|  77.0k|    if depth > MAX_DEPTH {
   207|      1|        return None; // hostile nesting
-  208|  77.1k|    }
-  209|  77.1k|    let (&ib, rest) = buf.split_first()?;
+  208|  77.0k|    }
+  209|  77.0k|    let (&ib, rest) = buf.split_first()?;
   210|  76.9k|    let major = ib >> 5;
   211|  76.9k|    let info = ib & 0x1f;
   212|  76.9k|    let (n, pos) = match info {
   213|  76.9k|        0..=23 => (info as u64, 1usize),
-  214|    696|        24 => (*rest.first()? as u64, 2),
+  214|    694|        24 => (*rest.first()? as u64, 2),
   215|       |        25 => (
   216|    273|            u16::from_be_bytes(rest.get(0..2)?.try_into().ok()?) as u64,
   217|       |            3,
@@ -365,8 +365,8 @@ _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
   229|       |            // CBOR negint = -1 - n. Magnitudes below i64::MIN would panic
   230|       |            // serde_json's number conversion (found by the fuzz corpus):
   231|       |            // reject instead — the rpc2 subset never sends negints anyway.
-  232|  7.70k|            let neg: i128 = -1 - n as i128;
-  233|  7.70k|            if neg < i64::MIN as i128 {
+  232|  7.69k|            let neg: i128 = -1 - n as i128;
+  233|  7.69k|            if neg < i64::MIN as i128 {
   234|      1|                return None;
   235|  7.69k|            }
   236|  7.69k|            Some((serde_json::json!(neg as i64), pos))
@@ -420,17 +420,17 @@ _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p12decode_value:
   284|       |        }
   285|       |        6 | 7 => {
   286|       |            // tags / simple values / bools / null
-  287|  6.53k|            if major == 7 && info == 20 {
-  288|    724|                Some((serde_json::Value::Bool(false), pos))
-  289|  5.81k|            } else if major == 7 && info == 21 {
+  287|  6.52k|            if major == 7 && info == 20 {
+  288|    723|                Some((serde_json::Value::Bool(false), pos))
+  289|  5.80k|            } else if major == 7 && info == 21 {
   290|    941|                Some((serde_json::Value::Bool(true), pos))
   291|       |            } else {
-  292|  4.87k|                Some((serde_json::Value::Null, pos))
+  292|  4.86k|                Some((serde_json::Value::Null, pos))
   293|       |            }
   294|       |        }
   295|      0|        _ => None,
   296|       |    }
-  297|  77.1k|}
+  297|  77.0k|}
 _RNvNtCs2pf7BP1LhnP_10spore_peer3p2p14decode_message:
   166|    767|pub fn decode_message(buf: &[u8]) -> Option<Rpc2Message> {
   167|    767|    let (head_v, used) = decode_value(buf, 0)?;
