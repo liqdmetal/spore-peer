@@ -1,0 +1,223 @@
+name: release
+
+# A tag push builds the Rust peer for linux (static musl), Windows (gnu) and
+# macOS (both arches), publishes the five binaries with per-asset .sha256 and
+# a SHA256SUMS, and attaches SLSA provenance (multiple.intoto.jsonl) signed by
+# the SLSA generic generator. Re-running on an existing release replaces its
+# assets (--clobber) rather than failing, so a bad build can be fixed without
+# moving the tag.
+#
+# The linux/windows jobs run on ubuntu-latest; the darwin targets cannot cross
+# from Linux (no Darwin SDK/linker) so one macos-latest runner builds both of
+# them with the same --target pattern. aarch64-pc-windows-gnu is deliberately
+# absent: Ubuntu ships no aarch64 mingw cross-linker.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and publish (e.g. v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux-windows:
+    name: Build spore-peer (linux + windows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl,x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cross linkers
+        # musl: static link needs musl-gcc; mingw-w64 is usually preinstalled
+        # on the runner image but installing it makes this job immune to
+        # image drift.
+        run: sudo apt-get update && sudo apt-get install -y musl-tools musl-dev mingw-w64
+      - name: Point aarch64-musl at the bundled rust-lld
+        # musl-tools ships a gcc for the host arch only — there is no
+        # aarch64-linux-musl cross-gcc package to install. rust-lld ships
+        # with the toolchain and links this pure-Rust crate fine.
+        run: |
+          mkdir -p .cargo
+          cat > .cargo/config.toml <<'EOF'
+          [target.aarch64-unknown-linux-musl]
+          linker = "rust-lld"
+          EOF
+      - name: Build (all targets)
+        run: |
+          set -euo pipefail
+          for t in x86_64-unknown-linux-musl aarch64-unknown-linux-musl x86_64-pc-windows-gnu; do
+            echo "=== $t ==="
+            cargo build --release --locked --target "$t"
+          done
+      - name: Stage + checksum
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          cp target/x86_64-unknown-linux-musl/release/spore-peer stage/spore-peer-linux-amd64
+          cp target/aarch64-unknown-linux-musl/release/spore-peer stage/spore-peer-linux-arm64
+          cp target/x86_64-pc-windows-gnu/release/spore-peer.exe stage/spore-peer-windows-amd64.exe
+          # the one artifact this runner can execute is the smoke test
+          out=$(./stage/spore-peer-linux-amd64 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q "^usage: spore-peer" || { echo "::error::smoke: linux-amd64 binary printed no usage line"; exit 1; }
+          (cd stage && for f in spore-peer-*; do sha256sum "$f" > "$f.sha256"; done)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spore-peer-linux-windows
+          path: stage/*
+          if-no-files-found: error
+          retention-days: 7
+
+  # The apple targets cannot cross from Linux (no Darwin SDK/linker), but
+  # macOS runners cross-compile between arm64 and x86_64 natively — one
+  # macos-latest (arm64) runner builds both with the same --target pattern.
+  build-darwin:
+    name: Build spore-peer (darwin)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build (all targets)
+        run: |
+          set -euo pipefail
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            echo "=== $t ==="
+            cargo build --release --locked --target "$t"
+          done
+      - name: Stage + checksum
+        run: |
+          set -euo pipefail
+          mkdir -p stage
+          cp target/aarch64-apple-darwin/release/spore-peer stage/spore-peer-darwin-arm64
+          cp target/x86_64-apple-darwin/release/spore-peer stage/spore-peer-darwin-amd64
+          (cd stage && for f in spore-peer-*; do shasum -a 256 "$f" > "$f.sha256"; done)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spore-peer-darwin
+          path: stage/*
+          if-no-files-found: error
+          retention-days: 7
+
+  checksums:
+    name: checksums
+    needs: [build-linux-windows, build-darwin]
+    runs-on: ubuntu-latest
+    outputs:
+      hashes: ${{ steps.hash.outputs.hashes }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: SHA256SUMS and provenance subjects
+        id: hash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum $(find . -maxdepth 1 -type f -name 'spore-peer-*' ! -name '*.sha256' -printf '%f\n' | sort) > SHA256SUMS
+          cat SHA256SUMS
+          # base64 of the sha256sum lines: the generator's subjects input
+          echo "hashes=$(base64 -w0 SHA256SUMS)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish
+    needs: checksums
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists — replacing its assets"
+            # Every run that republishes replaces the binaries, so their digests
+            # change: any attestation already on the release now describes
+            # artifacts that no longer exist. Remove it before uploading, and
+            # let the provenance job add a fresh one where it runs.
+            gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" \
+              --jq '.assets[] | select(.name | endswith(".intoto.jsonl")) | .id' |
+            while read -r asset_id; do
+              [ -n "$asset_id" ] || continue
+              echo "removing stale provenance asset ${asset_id}"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" >/dev/null
+            done
+            gh release upload "$TAG" dist/* --clobber
+          else
+            # --notes-from-tag reads the tag locally, which a tag checkout can
+            # lack (it then silently uses the commit subject). Read the
+            # annotation from the API instead, falling back to the commit
+            # message for a lightweight tag.
+            obj=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}")
+            sha=$(printf '%s' "$obj" | jq -r '.object.sha')
+            kind=$(printf '%s' "$obj" | jq -r '.object.type')
+            if [ "$kind" = "tag" ]; then
+              gh api "repos/${GITHUB_REPOSITORY}/git/tags/${sha}" --jq '.message' > notes.md
+            else
+              gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}" --jq '.commit.message' > notes.md
+            fi
+            gh release create "$TAG" dist/* --title "$TAG" --notes-file notes.md
+          fi
+
+      - name: Note skipped provenance
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          echo "::notice::provenance skipped: a workflow_dispatch run attests ${GITHUB_REF}, not tag ${TAG}"
+
+  provenance:
+    name: slsa-provenance
+    needs: [checksums, publish]
+    # Only a tag push attests the tag itself. A workflow_dispatch run executes
+    # from main, so its provenance would claim refs/heads/main while the assets
+    # belong to a tag — refuse to publish that.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    # must be referenced by a full semver tag — the generator enforces it
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.checksums.outputs.hashes }}
+      upload-assets: true
+      upload-tag-name: ${{ github.event.inputs.tag || github.ref_name }}
