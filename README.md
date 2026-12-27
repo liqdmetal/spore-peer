@@ -1,6 +1,8 @@
 # spore-peer (m³)
 
-P2P long-body transport for **mycelium** (the no-relay multi-chain messenger, part of the mycelium stack). Clean-room, BSD-3. Standalone — no derohe dependency.
+P2P long-body transport for **Spore (m³)** — the no-relay, multi-chain private messenger (the project was called mycelium before it was renamed; older notes and history still use that name). Clean-room, BSD-3. Standalone — no derohe dependency.
+
+This is the Rust half. The `spore` messenger binary carries a drop-in Go peer on the same wire protocol (`spore serve --dir <hold> --listen <addr>`, used with `-store sporepeer://host:port`), and the two implementations are exercised against each other in both directions by spore's `scripts/gates.sh`. Shared wire contract: spore's `docs/WIRE_SPEC.md` §5 (frames), §7 (hold layout), §9 (fuzzing); user setup: `docs/PEER_SETUP.md`.
 
 Long bodies never ride a chain block. The sender holds the ECDH-encrypted
 body on their own node and advertises only a pointer (whisper); the
@@ -15,10 +17,12 @@ both sides.
     cargo build --release
 
 ## Usage
-Sender holds an encrypted body by CID (from `mycelium whisper send-long`):
-    spore-peer serve --dir <outbox-dir>
+Sender holds an encrypted body by CID — written into the hold by the spore
+messenger (`spore msg send-e2 ... -store-dir <hold>`, or a `spore share -store
+sporepeer://…` upload) — and serves it:
+    spore-peer serve --listen 0.0.0.0:8099 --dir <hold>
 Recipient fetches it peer-to-peer:
-    spore-peer fetch --addr <sender-host:port> --cid <64hex>
+    spore-peer fetch --addr <sender-host:port> --cid <64hex> [--out file]
 
 Relay operators run the daemon under a process manager (the -fabric flag
 family serves the relay-fabric verbs on the same socket):
@@ -56,6 +60,22 @@ with `Peer.Handshake`, `Peer.Chain` (topoheight/blid list — the body store is
 the ledger, ordered by mtime), `Peer.GetObject` (sha256-verified body fetch)
 and `Peer.PutObject` (sha256-verified body push). It coexists with the legacy
 JSON cid-fetch protocol per-frame on the same connection.
+
+## Status
+
+- **Release:** `v0.1.0` (2026-09-13) is the only tagged release.
+- **On `main` since v0.1.0, unreleased:** relay-fabric verbs behind `-fabric`
+  (F1 `freg`/`fput`/`fpop`, the operator knobs, `--pidfile`, `--announce-addr`,
+  graceful shutdown), the rpc2/CBOR method family on the same socket (F4a),
+  write-path hardening (store quota, per-IP put rate limit, optional write
+  token), hostile-frame tests, and a libFuzzer target
+  (`fuzz/fuzz_targets/fuzz_p2p_decode.rs`) driven by the ClusterFuzzLite
+  batch/cron workflows. Coverage:
+  <https://liqdmetal.github.io/spore-peer/coverage/latest/report/linux/report.html>.
+- **Elsewhere in the stack, not here:** cover traffic (F4b) is in the spore
+  messenger (`internal/fabric/cover.go`); onion publish (F4c) and the Iroh
+  sidecar (F4d) are designed in spore's `docs/RELAY_FABRIC_F4.md` and not
+  built.
 
 ## License
 BSD-3-Clause. Standalone clean-room — the framing primitives are vendored in

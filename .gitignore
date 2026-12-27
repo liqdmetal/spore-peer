@@ -1,1 +1,3 @@
 target/
+# Hermes local mission state
+.mission.json
