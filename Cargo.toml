@@ -1,6 +1,6 @@
 [package]
 name = "spore-peer"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "spore-peer (m3) — P2P long-body transport for Spore, the no-relay multi-chain messenger. Clean-room BSD-3. Serves and fetches ECDH-encrypted bodies by CID with sha256 integrity."
 license = "BSD-3-Clause"

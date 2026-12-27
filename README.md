@@ -63,14 +63,17 @@ JSON cid-fetch protocol per-frame on the same connection.
 
 ## Status
 
-- **Release:** `v0.1.0` (2026-09-13) is the only tagged release.
-- **On `main` since v0.1.0, unreleased:** relay-fabric verbs behind `-fabric`
+- **Release:** `v0.2.0` (the previous tag was `v0.1.0`, 2026-09-13) ships the
+  five Rust peer binaries — linux amd64/arm64 (static musl), windows amd64
+  (gnu), darwin amd64/arm64 — built by `.github/workflows/release.yml` with
+  per-asset `.sha256`, `SHA256SUMS` and SLSA provenance.
+- **Since v0.1.0, in v0.2.0:** relay-fabric verbs behind `-fabric`
   (F1 `freg`/`fput`/`fpop`, the operator knobs, `--pidfile`, `--announce-addr`,
   graceful shutdown), the rpc2/CBOR method family on the same socket (F4a),
   write-path hardening (store quota, per-IP put rate limit, optional write
-  token), hostile-frame tests, and a libFuzzer target
-  (`fuzz/fuzz_targets/fuzz_p2p_decode.rs`) driven by the ClusterFuzzLite
-  batch/cron workflows. Coverage:
+  token), hostile-frame tests, a systemd unit and Windows service wrapper, and
+  a libFuzzer target (`fuzz/fuzz_targets/fuzz_p2p_decode.rs`) driven by the
+  ClusterFuzzLite batch/cron workflows. Coverage:
   <https://liqdmetal.github.io/spore-peer/coverage/latest/report/linux/report.html>.
 - **Elsewhere in the stack, not here:** cover traffic (F4b) is in the spore
   messenger (`internal/fabric/cover.go`); onion publish (F4c) and the Iroh
